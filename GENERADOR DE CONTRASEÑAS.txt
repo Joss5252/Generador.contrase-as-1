@@ -1,0 +1,87 @@
+GENERADOR DE CONTRASEÑAS 
+import secrets
+import string
+
+
+def construir_diccionario(incluir_mayus, incluir_minus, incluir_numeros, incluir_simbolos):
+    """Arma la cadena de caracteres disponibles según las reglas elegidas."""
+    caracteres = ""
+    if incluir_mayus:
+        caracteres += string.ascii_uppercase
+    if incluir_minus:
+        caracteres += string.ascii_lowercase
+    if incluir_numeros:
+        caracteres += string.digits
+    if incluir_simbolos:
+        caracteres += "!@#$%^&*()-_=+[]{}?"
+    return caracteres
+
+
+def evaluar_fuerza(password, uso_mayus, uso_minus, uso_num, uso_sim):
+    """Evalúa la fortaleza de la contraseña generada."""
+    criterios = sum([uso_mayus, uso_minus, uso_num, uso_sim])
+    longitud = len(password)
+
+    if longitud >= 14 and criterios >= 3:
+        return "EXCELENTE"
+    elif longitud >= 10 and criterios >= 2:
+        return "FUERTE"
+    elif longitud >= 8:
+        return "MEDIA"
+    else:
+        return "DÉBIL"
+
+
+def generar_password(longitud, diccionario):
+    """Genera una contraseña segura usando un generador criptográfico (CSPRNG)."""
+    clave_generada = ""
+    # Bucle para seleccionar un carácter seguro en cada posición
+    for _ in range(longitud):
+        indice = secrets.randbelow(len(diccionario))
+        clave_generada += diccionario[indice]
+    return clave_generada
+
+
+def main():
+    print("=== GENERADOR SEGURO DE CONTRASEÑAS ===")
+    continuar = True
+
+    while continuar:
+        # 1. Entrada y validación de longitud (tipo entero)
+        entrada_longitud = input("\nIngresa la longitud deseada (mínimo 8): ")
+        if not entrada_longitud.isdigit():
+            print("Error: debes ingresar un número entero válido.")
+            continue
+
+        longitud = int(entrada_longitud)
+        if longitud < 8:
+            print("Advertencia: una contraseña menor a 8 caracteres es vulnerable.")
+            continue
+
+        # 2. Selección de reglas (valores booleanos)
+        uso_mayus = input("¿Incluir mayúsculas? (s/n): ").strip().lower() == "s"
+        uso_minus = input("¿Incluir minúsculas? (s/n): ").strip().lower() == "s"
+        uso_num = input("¿Incluir números? (s/n): ").strip().lower() == "s"
+        uso_sim = input("¿Incluir símbolos? (s/n): ").strip().lower() == "s"
+
+        diccionario = construir_diccionario(uso_mayus, uso_minus, uso_num, uso_sim)
+        if diccionario == "":
+            print("Error: debes activar al menos un tipo de carácter.")
+            continue
+
+        # 3. Generación y evaluación de fuerza
+        password = generar_password(longitud, diccionario)
+        fuerza = evaluar_fuerza(password, uso_mayus, uso_minus, uso_num, uso_sim)
+
+        print(f"\nContraseña generada: {password}")
+        print(f"Nivel de seguridad: {fuerza}")
+
+        # 4. Control del bucle principal
+        repetir = input("\n¿Deseas generar otra contraseña? (s/n): ").strip().lower()
+        if repetir != "s":
+            continuar = False
+            print("Sesión finalizada. ¡Cuida tu seguridad!")
+
+
+if __name__ == "__main__":
+    main()
